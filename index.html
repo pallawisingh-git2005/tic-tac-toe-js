@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+    text-align: center;
+  }
+
+  /* Top Gradient Section */
+  .header {
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: white;
+    padding: 20px;
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  /* Game Container */
+  .container {
+    margin-top: 20px;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+
+  .scoreboard div {
+    background: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  /* Turn Display */
+  #status {
+    margin: 15px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  /* Board */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: white;
+    font-size: 2em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    transition: 0.2s;
+  }
+
+  .cell:hover {
+    background: #e0e0e0;
+    transform: scale(1.05);
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #2575fc;
+    color: white;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #1a5edb;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>Tic Tac Toe 🎮</h1>
+</div>
+
+<div class="container">
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div>Player X Wins: <span id="xWins">0</span></div>
+    <div>Player O Wins: <span id="oWins">0</span></div>
+    <div>Draws: <span id="draws">0</span></div>
+  </div>
+
+  <!-- Turn -->
+  <div id="status">Player X's Turn</div>
+
+  <!-- Board -->
+  <div class="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <button onclick="restartGame()">Restart Game</button>
+</div>
+
+<script>
+  let currentPlayer = "X";
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let gameActive = true;
+
+  let xWins = 0;
+  let oWins = 0;
+  let draws = 0;
+
+  const statusText = document.getElementById("status");
+  const cells = document.querySelectorAll(".cell");
+
+  const xWinText = document.getElementById("xWins");
+  const oWinText = document.getElementById("oWins");
+  const drawText = document.getElementById("draws");
+
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  cells.forEach(cell => {
+    cell.addEventListener("click", handleClick);
+  });
+
+  function handleClick(e) {
+    const index = e.target.getAttribute("data-index");
+
+    if (board[index] !== "" || !gameActive) return;
+
+    board[index] = currentPlayer;
+    e.target.textContent = currentPlayer;
+
+    checkWinner();
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+    if (gameActive) {
+      statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+  }
+
+  function checkWinner() {
+    for (let pattern of winPatterns) {
+      const [a, b, c] = pattern;
+
+      if (
+        board[a] &&
+        board[a] === board[b] &&
+        board[a] === board[c]
+      ) {
+        statusText.textContent = `🎉 Player ${board[a]} Wins!`;
+        gameActive = false;
+
+        if (board[a] === "X") {
+          xWins++;
+          xWinText.textContent = xWins;
+        } else {
+          oWins++;
+          oWinText.textContent = oWins;
+        }
+        return;
+      }
+    }
+
+    if (!board.includes("")) {
+      statusText.textContent = "It's a Draw!";
+      gameActive = false;
+      draws++;
+      drawText.textContent = draws;
+    }
+  }
+
+  function restartGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    gameActive = true;
+    currentPlayer = "X";
+    statusText.textContent = "Player X's Turn";
+
+    cells.forEach(cell => cell.textContent = "");
+  }
+</script>
+
+</body>
+</html>
